@@ -1,0 +1,5 @@
+docs/prompts
+.DS_Store
+.build/
+.claude/
+/dist/
