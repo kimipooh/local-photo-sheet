@@ -99,6 +99,23 @@ swift run --scratch-path "$B" sheet-tool make-pdf fit dist/試し刷り-写真�
 swift run --scratch-path "$B" sheet-tool make-pdf fit:16 dist/試し刷り-16枚.pdf dist/test-images/*      # fit・fillの後に枚数を指定
 ```
 
+## リリース用ZIPの保管
+
+配布する版が決まったら、`Resources/Info.plist` の版番号を含む変更をコミットしてから実行します。
+
+```sh
+scripts/archive-release.sh
+```
+
+ビルドと検証の後、`releases/v<版>/` にZIPと `SHA256SUMS` を保管し、一覧（`releases/README.md`）と最新版の参照（`releases/LATEST.txt`）を更新します。保管済みの版は上書きしません。`releases/` はGit管理外で、通常の `scripts/build-app.sh` では更新されません。作成済みのZIPを保管するときは、引数にZIPのパスを付けます。
+
+GitHubに掲載するとき:
+
+1. `releases/README.md` で対応コミットを確かめます。「未確認」の版は、裏付けが取れるまでタグを付けません。
+2. `releases/v<版>/` で `shasum -a 256 -c SHA256SUMS` を実行し、`OK` と出ることを確かめます。
+3. そのコミットに付けたタグ（`v<版>`）を選んでリリースを作り、同じフォルダのZIPと `SHA256SUMS` を添付します。
+4. `releases/README.md` の「GitHub公開」を書き換えます。
+
 ## 構成
 
 - `Sources/PhotoSheetCore`: 配置計算、読み込み、選択の判定、描画、PDF・印刷出力。プレビューと出力は同じ `SheetRenderer` を使います。`ThumbnailStore` の縮小画像は選択画面専用で、出力には使いません。
