@@ -7,8 +7,12 @@ struct ContentView: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack(spacing: 10) {
-                Button("写真を追加…") { model.chooseFiles() }
-                    .disabled(model.isLoading)
+                Button("写真を選ぶ…") { model.choosePhotos() }
+                    .disabled(!model.canAdd)
+                    .help("フォルダの写真をサムネイルで見比べて選びます")
+                Button("ファイルを追加…") { model.chooseFiles() }
+                    .disabled(!model.canAdd)
+                    .help("画像ファイルを直接指定して追加します")
                 Picker("表示方法", selection: $model.mode) {
                     ForEach(FitMode.allCases) { Text($0.label).tag($0) }
                 }
@@ -35,13 +39,13 @@ struct ContentView: View {
                 }
                 Spacer()
                 Button("選択を削除") { model.removeSelected() }
-                    .disabled(model.selectedIndex == nil)
+                    .disabled(model.selectedIndex == nil || !model.canAdd)
                 Button("全消去") { model.clear() }
-                    .disabled(model.photos.isEmpty || model.isLoading)
+                    .disabled(model.photos.isEmpty || !model.canAdd)
             }
             .padding(10)
         }
-        .frame(minWidth: 620, minHeight: 560)
+        .frame(minWidth: 700, minHeight: 560)
     }
 
     private var hint: String {

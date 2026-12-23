@@ -17,9 +17,12 @@ struct LocalPhotoSheetApp: App {
         .defaultSize(width: 720, height: 900)
         .commands {
             CommandGroup(replacing: .newItem) {
-                Button("写真を追加…") { model.chooseFiles() }
+                Button("写真を選ぶ…") { model.choosePhotos() }
                     .keyboardShortcut("o")
-                    .disabled(model.isLoading)
+                    .disabled(!model.canAdd)
+                Button("ファイルを追加…") { model.chooseFiles() }
+                    .keyboardShortcut("o", modifiers: [.command, .shift])
+                    .disabled(!model.canAdd)
             }
             CommandGroup(replacing: .saveItem) {
                 Button("PDF保存…") { model.savePDF() }

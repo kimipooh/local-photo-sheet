@@ -8,6 +8,8 @@ import UniformTypeIdentifiers
 public final class Photo: Identifiable, @unchecked Sendable {
     public let id = UUID()
     public let name: String
+    /// 追加時点の元ファイルの場所。同じファイルが配置済みかどうかの判定だけに使う。
+    public let fileKey: String
     public let orientation: CGImagePropertyOrientation
     public let pixelSize: CGSize
     /// 画面表示専用の縮小画像。出力には使わない。
@@ -41,11 +43,15 @@ public final class Photo: Identifiable, @unchecked Sendable {
 
         let raw = (props[kCGImagePropertyOrientation] as? NSNumber)?.uint32Value ?? 1
         self.name = url.lastPathComponent
+        self.fileKey = Self.fileKey(url)
         self.data = data
         self.orientation = CGImagePropertyOrientation(rawValue: raw) ?? .up
         self.pixelSize = orientation.displaySize(width: width, height: height)
         self.preview = SheetImage(image: thumbnail, orientation: orientation)
     }
+
+    /// シンボリックリンクを解決したパス。別の経路で開いた同じファイルも一致させる。
+    public static func fileKey(_ url: URL) -> String { url.resolvingSymlinksInPath().path }
 
     /// 出力用の元解像度の画像。呼び出しごとに展開し、保持しない。
     public func fullImage() -> SheetImage? {

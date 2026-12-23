@@ -4,7 +4,7 @@ import PhotoSheetCore
 import UniformTypeIdentifiers
 
 // 開発用コマンド:
-//   sheet-tool make-images <出力フォルダ>
+//   sheet-tool make-images <出力フォルダ> [枚数（既定8）]
 //   sheet-tool make-pdf <fit|fill> <出力PDF> <画像>...
 
 func fail(_ message: String) -> Never {
@@ -27,7 +27,7 @@ func makeUpright(_ s: Sample) -> CGImage {
     let context = CGContext(data: nil, width: s.width, height: s.height, bitsPerComponent: 8, bytesPerRow: 0,
                             space: CGColorSpace(name: CGColorSpace.sRGB)!,
                             bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)!
-    let hue = CGFloat(s.number - 1) / 8
+    let hue = CGFloat((s.number - 1) % 8) / 8
     context.setFillColor(NSColor(hue: hue, saturation: 0.25, brightness: 1, alpha: 1).cgColor)
     context.fill(CGRect(x: 0, y: 0, width: w, height: h))
     let line = unit * 0.02
@@ -88,7 +88,8 @@ func write(_ s: Sample, to url: URL) {
 
 let args = Array(CommandLine.arguments.dropFirst())
 switch args.first {
-case "make-images" where args.count == 2:
+case "make-images" where args.count == 2 || args.count == 3:
+    guard let count = args.count == 3 ? Int(args[2]) : 8, count > 0 else { fail("枚数は1以上の整数です") }
     let folder = URL(fileURLWithPath: args[1], isDirectory: true)
     try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
     let samples: [Sample] = [
@@ -101,7 +102,13 @@ case "make-images" where args.count == 2:
         Sample(number: 7, width: 2250, height: 3000, type: .jpeg, orientation: .left, ext: "jpg"),
         Sample(number: 8, width: 4000, height: 1600, type: .png, orientation: .up, ext: "png"),
     ]
-    for s in samples { write(s, to: folder.appendingPathComponent("test-\(s.number).\(s.ext)")) }
+    // 9枚目以降は、番号だけを変えて同じ8種類を繰り返す。
+    for number in 1...count {
+        let s = samples[(number - 1) % samples.count]
+        write(Sample(number: number, width: s.width, height: s.height, type: s.type,
+                     orientation: s.orientation, ext: s.ext),
+              to: folder.appendingPathComponent("test-\(number).\(s.ext)"))
+    }
 case "make-pdf" where args.count >= 4:
     guard let mode = FitMode(rawValue: args[1]) else { fail("表示方法は fit か fill です") }
     let preset = SheetPreset.a4Portrait2x4
@@ -111,5 +118,5 @@ case "make-pdf" where args.count >= 4:
     try PDFExporter.write(SheetDocument(preset: preset, mode: mode, photos: result.photos),
                           to: URL(fileURLWithPath: args[2]))
 default:
-    fail("使い方: sheet-tool make-images <フォルダ> | make-pdf <fit|fill> <出力PDF> <画像>...")
+    fail("使い方: sheet-tool make-images <フォルダ> [枚数] | make-pdf <fit|fill> <出力PDF> <画像>...")
 }

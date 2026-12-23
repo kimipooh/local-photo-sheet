@@ -12,5 +12,7 @@ let package = Package(
         // テスト画像と試し刷り用PDFを作る開発用コマンド
         .executableTarget(name: "sheet-tool", dependencies: ["PhotoSheetCore"]),
         .testTarget(name: "PhotoSheetCoreTests", dependencies: ["PhotoSheetCore"]),
+        // 選択画面へマウス操作を送り、用紙への追加までを確かめる
+        .testTarget(name: "LocalPhotoSheetTests", dependencies: ["LocalPhotoSheet", "PhotoSheetCore"]),
     ]
 )

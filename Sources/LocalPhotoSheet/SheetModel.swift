@@ -7,14 +7,46 @@ final class SheetModel: ObservableObject {
     @Published var mode: FitMode = .fit
     @Published var selection: Photo.ID?
     @Published private(set) var isLoading = false
+    /// 選択画面を開いている間は、用紙側の操作を止める。
+    @Published private(set) var isPicking = false
+    /// 用紙のウインドウと、その上に開いている選択画面。
+    weak var window: NSWindow?
+    private(set) weak var pickerWindow: PickerWindow?
     let preset = SheetPreset.a4Portrait2x4
 
     var remaining: Int { preset.capacity - photos.count }
-    var canOutput: Bool { !photos.isEmpty && !isLoading }
+    var canAdd: Bool { !isLoading && !isPicking }
+    var canOutput: Bool { !photos.isEmpty && canAdd }
 
     // MARK: 追加・並べ替え・削除
 
+    func choosePhotos() {
+        guard canAdd else { return }
+        guard remaining > 0 else { return alertFull() }
+        guard let folder = PickerModel.askFolder(message: "写真の入ったフォルダを選んでください（あと\(remaining)枚追加できます）")
+        else { return }
+        openPicker(folder)
+    }
+
+    /// フォルダの写真を一覧する画面を開く。確定したときだけ、配置の末尾へまとめて追加する。
+    func openPicker(_ folder: URL) {
+        guard canAdd, let window else { return }
+        let picker = PickerModel(folder: folder, capacity: preset.capacity,
+                                 placedKeys: photos.map(\.fileKey)) { [weak self] added in
+            guard let self else { return }
+            self.isPicking = false
+            self.pickerWindow?.close()
+            self.window?.makeKeyAndOrderFront(nil)
+            if let added, added.count <= self.remaining { self.photos += added }
+        }
+        let content = PickerWindow(model: picker)
+        pickerWindow = content
+        isPicking = true
+        content.show(over: window)
+    }
+
     func chooseFiles() {
+        guard canAdd else { return }
         let panel = NSOpenPanel()
         panel.allowsMultipleSelection = true
         panel.canChooseDirectories = false
@@ -25,7 +57,7 @@ final class SheetModel: ObservableObject {
     }
 
     func add(_ urls: [URL]) {
-        guard !urls.isEmpty, !isLoading else { return }
+        guard !urls.isEmpty, canAdd else { return }
         isLoading = true
         Task {
             let result = await Task.detached(priority: .userInitiated) { PhotoLoader.load(urls) }.value
@@ -45,8 +77,7 @@ final class SheetModel: ObservableObject {
             return
         }
         guard remaining > 0 else {
-            alert("これ以上追加できません",
-                  "1ページに入るのは\(preset.capacity)枚までです。追加できるのはあと0枚です。写真を削除してから追加してください。")
+            alertFull()
             return
         }
         let head = Array(result.photos.prefix(remaining))
@@ -121,6 +152,11 @@ final class SheetModel: ObservableObject {
     }
 
     // MARK: 通知
+
+    private func alertFull() {
+        alert("これ以上追加できません",
+              "1ページに入るのは\(preset.capacity)枚までです。追加できるのはあと0枚です。写真を削除してから追加してください。")
+    }
 
     @discardableResult
     private func alert(_ title: String, _ text: String, buttons: [String] = ["OK"]) -> NSApplication.ModalResponse {

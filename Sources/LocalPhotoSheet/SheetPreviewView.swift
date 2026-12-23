@@ -23,6 +23,11 @@ final class SheetPreviewView: NSView {
 
     override var acceptsFirstResponder: Bool { true }
 
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        if let window { model.window = window }
+    }
+
     // MARK: 座標
 
     private var scale: CGFloat {
@@ -119,7 +124,9 @@ final class SheetPreviewView: NSView {
 
     // MARK: 選択・入れ替え・削除
 
+    // 選択画面を開いている間は、空き枠の数が変わる操作を受け付けない。
     override func mouseDown(with event: NSEvent) {
+        guard !model.isPicking else { return NSSound.beep() }
         window?.makeFirstResponder(self)
         let point = convert(event.locationInWindow, from: nil)
         mouseDownPoint = point
@@ -153,6 +160,7 @@ final class SheetPreviewView: NSView {
     }
 
     override func keyDown(with event: NSEvent) {
+        guard !model.isPicking else { return NSSound.beep() }
         switch event.specialKey {
         case .delete?, .deleteForward?, .backspace?: model.removeSelected()
         default: super.keyDown(with: event)
@@ -160,7 +168,7 @@ final class SheetPreviewView: NSView {
     }
 
     override func menu(for event: NSEvent) -> NSMenu? {
-        guard let index = slot(at: convert(event.locationInWindow, from: nil)),
+        guard !model.isPicking, let index = slot(at: convert(event.locationInWindow, from: nil)),
               model.photos.indices.contains(index) else { return nil }
         model.selection = model.photos[index].id
         let menu = NSMenu()
@@ -181,7 +189,7 @@ final class SheetPreviewView: NSView {
     }
 
     override func draggingEntered(_ sender: NSDraggingInfo) -> NSDragOperation {
-        guard !model.isLoading, !fileURLs(sender).isEmpty else { return [] }
+        guard model.canAdd, !fileURLs(sender).isEmpty else { return [] }
         isFileDropTarget = true
         needsDisplay = true
         return .copy
