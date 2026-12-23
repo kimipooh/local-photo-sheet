@@ -1,6 +1,26 @@
-docs/prompts
-.DS_Store
+# 過去のプロンプトの保管専用（公開しない）
+/docs/prompts/
+
+# ビルドの中間生成物と配布物（保管は scripts/archive-release.sh。公開文案の下書きも releases/ に置く）
 .build/
-.claude/
+/build/
+/DerivedData/
 /dist/
 /releases/
+
+# Xcode・macOS・エディタの個人用ファイル
+xcuserdata/
+*.xcuserstate
+.DS_Store
+
+# AIツールの個人設定・作業報告・引き継ぎ
+.claude/
+.codex/
+
+# 秘密情報を含みうるローカル設定、ログ
+.env
+.env.*
+*.log
+
+# 撮影途中の画像（採用した画像は docs/images/ の直下に置く）
+/docs/images/work/

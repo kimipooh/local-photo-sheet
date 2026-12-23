@@ -13,12 +13,15 @@ mkdir -p "$BUILD_ROOT" dist
 swift build -c release --product LocalPhotoSheet --scratch-path "$BUILD_ROOT/spm" ${SWIFT_BUILD_FLAGS:-}
 BIN="$(swift build -c release --scratch-path "$BUILD_ROOT/spm" ${SWIFT_BUILD_FLAGS:-} --show-bin-path)"
 
+ARCHS="$(lipo -archs "$BIN/LocalPhotoSheet")"
+[ "$ARCHS" = arm64 ] || { echo "エラー: 配布対象はarm64だけです（ビルド結果: $ARCHS）" >&2; exit 1; }
+
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BIN/LocalPhotoSheet" "$APP/Contents/MacOS/"
 cp Resources/Info.plist "$APP/Contents/"
 plutil -lint -s Resources/*.lproj/*
-cp -R Resources/ja.lproj Resources/en.lproj "$APP/Contents/Resources/"
+cp -R Resources/ja.lproj Resources/en.lproj Resources/AppIcon.icns LICENSE "$APP/Contents/Resources/"
 printf 'APPL????' > "$APP/Contents/PkgInfo"
 codesign --force --sign - "$APP"
 

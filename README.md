@@ -1,126 +1,39 @@
 # Local Photo Sheet
 
-[English](README.en.md)
+**English** | [日本語](README.ja.md)
 
-異なる写真をA4縦1枚に1〜16枚並べ、PDF保存または印刷するmacOSアプリです。写真は外部へ送信せず、元の画像ファイルも変更しません。
+Local Photo Sheet is a macOS app that arranges 1 to 16 photos on a single A4 portrait page, then prints the page or saves it as a PDF. It works entirely on your Mac: the app doesn't upload your photos, and it never changes the original files.
 
-- 対応環境: macOS 14以降（ビルドしたMacと同じCPU向け）
-- 対応画像: JPEG・HEIC・PNG
-- 表示言語: 日本語・英語
+![Local Photo Sheet with eight sample photos arranged in two columns and four rows on an A4 page](docs/images/main-en.png)
 
-## 使い方
+## Requirements
 
-1. `dist/Local-Photo-Sheet-0.4.0-macos.zip` を展開し、`Local Photo Sheet.app` をアプリケーションフォルダなどに置いて開きます。
-2. 写真を追加します。左上から右へ、空き枠に順に入ります。
-   - 見比べて選ぶ: 「写真を選ぶ…」（⌘O）でフォルダを指定し、サムネイルの一覧から選びます（次の節を参照）。
-   - 直接追加する: 写真をFinderからドロップするか、「ファイルを追加…」（⇧⌘O）で選びます。ファイル名の自然順に並びます。
-3. 必要に応じて並べ替えます。
-   - 入れ替え: 写真を別の写真へドラッグ（空き枠へドラッグすると最後へ移動）
-   - 削除: 写真を選んで Delete キー、「選択を削除」、または右クリック
-4. 「レイアウト」で、1ページに並べる枚数を選びます。写真を配置した後でも変えられます（次の節を参照）。
-5. 「表示方法」で、写真全体の表示か、枠いっぱい（中央で切り抜き）かを選びます。
-6. 「PDF保存…」または「プリント…」を選びます。
+- A Mac with Apple silicon (arm64). Intel Macs aren't supported.
+- macOS 14 or later
 
-ドロップや「ファイルを追加…」でレイアウトの枚数を超えて追加しようとすると、追加できる枚数を知らせ、先頭から入る分だけ追加するかを尋ねます。
+## Download
 
-### レイアウトを変える
+Download the app ZIP from [GitHub Releases](https://github.com/kimipooh/local-photo-sheet/releases), then follow the [setup guide](docs/en/setup.md).
 
-「レイアウト」を変えると、プレビューと写真1枠の大きさ（幅 × 高さ）がすぐに変わります。起動時は8枚です。余白は四辺とも5 mm、枠の間隔は3 mmです。
+> **Note:** macOS may block the app the first time you open it. See [Open the app for the first time](docs/en/setup.md#open-the-app-for-the-first-time).
 
-| 枚数 | 列 × 行 | 写真1枠（約） |
-|---:|:---:|---:|
-| 1 | 1 × 1 | 200 × 287 mm |
-| 2 | 1 × 2 | 200 × 142 mm |
-| 4 | 2 × 2 | 98.5 × 142 mm |
-| 6 | 2 × 3 | 98.5 × 93.7 mm |
-| 8 | 2 × 4 | 98.5 × 69.5 mm |
-| 9 | 3 × 3 | 64.7 × 93.7 mm |
-| 12 | 3 × 4 | 64.7 × 69.5 mm |
-| 16 | 4 × 4 | 47.8 × 69.5 mm |
+## Features
 
-- 写真の順番、向き、表示方法は変わりません。左上から右へ、順に新しい枠へ入ります。
-- 配置済みの写真が入りきらない枚数には変えられません。取り除く必要のある枚数を知らせ、元のレイアウトと配置を保ちます。
-- 表示する寸法は枠の大きさです。「写真全体を表示」では縦横比を保って枠内に収めるため、写真は枠より小さくなることがあります。
-- 写真の一覧を開いている間は変えられません。「全消去」をしてもレイアウトは変わりません。
+- Compare thumbnails and choose several photos at once, or drop files from Finder
+- Eight layouts: 1, 2, 4, 6, 8, 9, 12, or 16 photos per page
+- Show each photo in full, or fill the frame and crop around the center
+- Drag photos to rearrange them
+- Print with a layout check, or save a one-page A4 PDF
+- JPEG, HEIC, and PNG images
+- English and Japanese
 
-### 一覧から選ぶ
+## Guides
 
-指定したフォルダの直下にある対応画像が、ファイル名の自然順に並びます。下の階層は対象外です。
+- [Setup](docs/en/setup.md): download, verify, install, first launch, and updates
+- [Usage](docs/en/usage.md): choosing photos, layouts, printing, and how your photos are handled
+- [Development](docs/en/development.md): building from source and testing
+- [Changelog](CHANGELOG.md)
 
-- クリック: 1枚ずつ選択・解除（⌘＋クリックも同じ）
-- Shift＋クリック: 直前にクリックした写真からの範囲を選択
-- 「すべて選択」（⌘A）・「選択解除」: 画面外も含めた、フォルダ内の追加できる写真が対象
-- 右上のスライダー: サムネイルの大きさ。大きさやスクロール位置を変えても選択は残ります
-- 「フォルダを変更…」: 別のフォルダを開きます。まだ追加していない選択は解除されます
+## License
 
-選んだ写真は一覧の表示順に追加されます。チェックに付く番号は、その写真が入る枠の番号です。空き枠より多く選ぶと、解除が必要な枚数を表示し、空き枠に収まるまで追加できません。用紙にある写真は「配置済み」、読めない画像は「読み込めません」と表示され、どちらも選べません。「キャンセル」やウインドウを閉じる操作では、用紙は変わりません。
-
-## 表示言語を変える
-
-macOSの優先言語の順に従い、日本語も英語もなければ英語で表示します。このアプリだけ変えるには、アプリを終了し、「システム設定」>「一般」>「言語と地域」の「アプリケーション」で「＋」を押して、Local Photo Sheetと言語を選びます。
-
-設定を変えずに一度だけ英語で試すには、ターミナルで次を実行します（場所は置いた所に合わせます）。
-
-```sh
-open -n ~/Applications/"Local Photo Sheet.app" --args -AppleLanguages "(en)"
-```
-
-## EW-M754Tでの試し刷り
-
-1. A4用紙をセットし、「プリント…」を開きます。
-2. プリンタに「EPSON EW-M754T Series」、用紙サイズに「A4」を選びます。「フチなし」は選びません。
-3. 「メディアと品質」で、用紙の種類をセットした用紙に合わせます。
-4. プレビューが1ページで、「配置の確認」に警告がないことを確かめて印刷します。
-5. 定規で、用紙の端から枠まで5 mm、枠の間隔3 mm、写真1枠の大きさ（8枚なら98.5×69.5 mm）を確かめます。「枠いっぱい」で印刷すると測りやすくなります。給紙による1 mm前後のずれは起こりえます。
-
-保存したPDFを「プレビュー」などから印刷するときは、倍率を100%にしてください。
-
-## 前の版へ戻す
-
-アプリを終了し、`dist/Local-Photo-Sheet-0.3.0-macos.zip` を展開した `Local Photo Sheet.app` で置き換えます。保存データや設定の移行はありません。
-
-## 再ビルド
-
-Xcode（Swift 5.10以降）が必要です。
-
-```sh
-scripts/build-app.sh
-```
-
-アプリは `~/Library/Caches/local-photo-sheet-build/` に、検証済みのZIPは `dist/` に作られます。中間生成物を同期ストレージに置かないためです。場所は環境変数 `BUILD_ROOT` で変えられます。
-
-テストと、テスト画像・試し刷り用PDFの生成:
-
-```sh
-B=~/Library/Caches/local-photo-sheet-build/dev
-swift test --scratch-path "$B"
-swift run --scratch-path "$B" sheet-tool make-images dist/test-images      # 末尾に枚数を付けると9枚以上も作れます
-swift run --scratch-path "$B" sheet-tool make-pdf fit dist/試し刷り-写真全体.pdf dist/test-images/*
-swift run --scratch-path "$B" sheet-tool make-pdf fit:16 dist/試し刷り-16枚.pdf dist/test-images/*      # fit・fillの後に枚数を指定
-```
-
-## リリース用ZIPの保管
-
-配布する版が決まったら、`Resources/Info.plist` の版番号を含む変更をコミットしてから実行します。
-
-```sh
-scripts/archive-release.sh
-```
-
-ビルドと検証の後、`releases/v<版>/` にZIPと `SHA256SUMS` を保管し、一覧（`releases/README.md`）と最新版の参照（`releases/LATEST.txt`）を更新します。保管済みの版は上書きしません。`releases/` はGit管理外で、通常の `scripts/build-app.sh` では更新されません。作成済みのZIPを保管するときは、引数にZIPのパスを付けます。
-
-GitHubに掲載するとき:
-
-1. `releases/README.md` で対応コミットを確かめます。「未確認」の版は、裏付けが取れるまでタグを付けません。
-2. `releases/v<版>/` で `shasum -a 256 -c SHA256SUMS` を実行し、`OK` と出ることを確かめます。
-3. そのコミットに付けたタグ（`v<版>`）を選んでリリースを作り、同じフォルダのZIPと `SHA256SUMS` を添付します。
-4. `releases/README.md` の「GitHub公開」を書き換えます。
-
-## 構成
-
-- `Sources/PhotoSheetCore`: 配置計算、読み込み、選択の判定、描画、PDF・印刷出力。プレビューと出力は同じ `SheetRenderer` を使います。`ThumbnailStore` の縮小画像は選択画面専用で、出力には使いません。
-- `Sources/LocalPhotoSheet`: 画面と操作。
-- `Resources/ja.lproj`・`Resources/en.lproj`: 画面の文言。日本語の原文がキーです。英語で単数・複数が変わる文は `Localizable.stringsdict` に置きます。過不足は `LocalizationTests` で確かめます。
-- `Sources/sheet-tool`: テスト画像とPDFを作る開発用コマンド。
-
-用紙寸法・行列数・余白・間隔は `SheetPreset` にまとめ、選べるレイアウトは `SheetPreset.all` に並べています。枠の位置と容量はそこから計算されます。
+[MIT License](LICENSE). Copyright (c) 2026 Kimiya Kitani

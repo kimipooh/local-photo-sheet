@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <!-- Local Photo Sheet のアイコン原稿。変更したら scripts/make-icon.sh で AppIcon.icns を作り直す -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5B8DEF"/>
+      <stop offset="1" stop-color="#2F4FA8"/>
+    </linearGradient>
+  </defs>
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#bg)"/>
+  <!-- 用紙 -->
+  <rect x="290" y="194" width="460" height="652" rx="20" fill="#1B2F6B" opacity="0.35"/>
+  <rect x="282" y="180" width="460" height="652" rx="20" fill="#FFFFFF"/>
+  <!-- 写真（2列 × 3行） -->
+  <!-- 山と空 -->
+  <rect x="316" y="214" width="188" height="184" fill="#8FD3F4"/>
+  <circle cx="456" cy="262" r="24" fill="#FFF3B0"/>
+  <polygon points="316,398 316,350 382,276 446,350 474,322 504,356 504,398" fill="#2E8B57"/>
+  <!-- 夕焼けの海 -->
+  <rect x="520" y="214" width="188" height="184" fill="#FF9A56"/>
+  <circle cx="614" cy="318" r="42" fill="#FFE27A"/>
+  <rect x="520" y="322" width="188" height="76" fill="#C2456B"/>
+  <!-- 花 -->
+  <rect x="316" y="414" width="188" height="184" fill="#F9C6D7"/>
+  <g fill="#E2447C">
+    <circle cx="410" cy="466" r="30"/>
+    <circle cx="448" cy="494" r="30"/>
+    <circle cx="434" cy="540" r="30"/>
+    <circle cx="386" cy="540" r="30"/>
+    <circle cx="372" cy="494" r="30"/>
+  </g>
+  <circle cx="410" cy="508" r="25" fill="#FFD23F"/>
+  <!-- 木 -->
+  <rect x="520" y="414" width="188" height="184" fill="#FFE08A"/>
+  <rect x="603" y="520" width="22" height="78" fill="#8A5A3B"/>
+  <circle cx="614" cy="494" r="54" fill="#4CAF50"/>
+  <!-- 夜空 -->
+  <rect x="316" y="614" width="188" height="184" fill="#4B3F9E"/>
+  <circle cx="424" cy="694" r="46" fill="#FFF3B0"/>
+  <circle cx="446" cy="678" r="42" fill="#4B3F9E"/>
+  <circle cx="354" cy="652" r="8" fill="#FFFFFF"/>
+  <circle cx="362" cy="748" r="6" fill="#FFFFFF"/>
+  <!-- 家 -->
+  <rect x="520" y="614" width="188" height="184" fill="#66CDB5"/>
+  <polygon points="614,650 678,706 550,706" fill="#D9483B"/>
+  <rect x="566" y="706" width="96" height="92" fill="#FFF8E7"/>
+  <rect x="600" y="742" width="28" height="56" fill="#8A5A3B"/>
+</svg>
