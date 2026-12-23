@@ -14,9 +14,11 @@ swift build -c release --product LocalPhotoSheet --scratch-path "$BUILD_ROOT/spm
 BIN="$(swift build -c release --scratch-path "$BUILD_ROOT/spm" ${SWIFT_BUILD_FLAGS:-} --show-bin-path)"
 
 rm -rf "$APP"
-mkdir -p "$APP/Contents/MacOS"
+mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BIN/LocalPhotoSheet" "$APP/Contents/MacOS/"
 cp Resources/Info.plist "$APP/Contents/"
+plutil -lint -s Resources/*.lproj/*
+cp -R Resources/ja.lproj Resources/en.lproj "$APP/Contents/Resources/"
 printf 'APPL????' > "$APP/Contents/PkgInfo"
 codesign --force --sign - "$APP"
 

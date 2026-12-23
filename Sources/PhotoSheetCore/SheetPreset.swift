@@ -10,18 +10,16 @@ public enum Units {
 /// 別レイアウトは、この値を追加するだけで描画・読み込み・出力に反映される。
 public struct SheetPreset: Identifiable, Equatable, Sendable {
     public let id: String
-    public let name: String
     public let paperMM: CGSize
     public let columns: Int
     public let rows: Int
     public let marginMM: CGFloat
     public let gapMM: CGFloat
 
-    public init(id: String, name: String, paperMM: CGSize, columns: Int, rows: Int,
+    public init(id: String, paperMM: CGSize, columns: Int, rows: Int,
                 marginMM: CGFloat, gapMM: CGFloat) {
         precondition(columns > 0 && rows > 0)
         self.id = id
-        self.name = name
         self.paperMM = paperMM
         self.columns = columns
         self.rows = rows
@@ -31,7 +29,7 @@ public struct SheetPreset: Identifiable, Equatable, Sendable {
 
     private static func a4Portrait(columns: Int, rows: Int) -> SheetPreset {
         SheetPreset(
-            id: "a4-portrait-\(columns)x\(rows)", name: "\(columns * rows)枚（\(columns)列 × \(rows)行）",
+            id: "a4-portrait-\(columns)x\(rows)",
             paperMM: CGSize(width: 210, height: 297),
             columns: columns, rows: rows, marginMM: 5, gapMM: 3)
     }
@@ -48,6 +46,9 @@ public struct SheetPreset: Identifiable, Equatable, Sendable {
     ]
 
     public var capacity: Int { columns * rows }
+
+    /// 画面に出すレイアウトの名前。
+    public var name: String { L10n.string("\(capacity)枚（\(columns)列 × \(rows)行）") }
 
     public var slotSizeMM: CGSize {
         CGSize(
@@ -67,8 +68,7 @@ public struct SheetPreset: Identifiable, Equatable, Sendable {
     /// 配置済みの写真が入りきらず、このレイアウトへ切り替えられないときの案内。入るならnil。
     public func switchRefusal(photoCount: Int) -> String? {
         guard photoCount > capacity else { return nil }
-        return "写真が\(photoCount)枚あります。\(capacity)枚レイアウトにするには、"
-            + "先に\(photoCount - capacity)枚取り除いてください。"
+        return L10n.string("写真が\(photoCount)枚あります。\(capacity)枚レイアウトにするには、先に\(photoCount - capacity)枚取り除いてください。")
     }
 
     /// 左上原点・mm単位の枠。左上から右へ、次の段へ進む。

@@ -75,24 +75,23 @@ public enum SheetPrinting {
         let expected = preset.paperSize
         if abs(paperSize.width - expected.width) > tolerance * 2
             || abs(paperSize.height - expected.height) > tolerance * 2 {
-            return String(
-                format: "選択中の用紙（%.0f×%.0f mm）は %.0f×%.0f mm の縦ではありません。用紙サイズと向きを変更してください。",
-                Units.mm(points: paperSize.width), Units.mm(points: paperSize.height),
-                preset.paperMM.width, preset.paperMM.height)
+            let actual = String(format: "%.0f×%.0f", Units.mm(points: paperSize.width), Units.mm(points: paperSize.height))
+            let needed = String(format: "%.0f×%.0f", preset.paperMM.width, preset.paperMM.height)
+            return L10n.string("選択中の用紙（\(actual) mm）は \(needed) mm の縦ではありません。用紙サイズと向きを変更してください。")
         }
         if abs(scale - 1) > 0.001 {
-            return "倍率が100%ではありません。写真の大きさと位置が変わります。"
+            return L10n.string("倍率が100%ではありません。写真の大きさと位置が変わります。")
         }
         let content = preset.contentRect.offsetBy(dx: 0, dy: paperSize.height - expected.height)
         if !imageable.insetBy(dx: -tolerance, dy: -tolerance).contains(content) {
             let sides: [(String, CGFloat)] = [
-                ("左", imageable.minX - content.minX), ("右", content.maxX - imageable.maxX),
-                ("上", content.maxY - imageable.maxY), ("下", imageable.minY - content.minY),
+                (L10n.string("左"), imageable.minX - content.minX), (L10n.string("右"), content.maxX - imageable.maxX),
+                (L10n.string("上"), content.maxY - imageable.maxY), (L10n.string("下"), imageable.minY - content.minY),
             ]
             let list = sides.filter { $0.1 > tolerance }
                 .map { String(format: "%@ %.1f mm", $0.0, Units.mm(points: $0.1)) }
-                .joined(separator: "、")
-            return "このプリンタの印刷可能領域から写真の枠がはみ出し、端が欠けることがあります（\(list)）。"
+                .joined(separator: L10n.string("、"))
+            return L10n.string("このプリンタの印刷可能領域から写真の枠がはみ出し、端が欠けることがあります（\(list)）。")
         }
         return nil
     }

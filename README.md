@@ -1,13 +1,16 @@
 # Local Photo Sheet
 
+[English](README.en.md)
+
 異なる写真をA4縦1枚に1〜16枚並べ、PDF保存または印刷するmacOSアプリです。写真は外部へ送信せず、元の画像ファイルも変更しません。
 
 - 対応環境: macOS 14以降（ビルドしたMacと同じCPU向け）
 - 対応画像: JPEG・HEIC・PNG
+- 表示言語: 日本語・英語
 
 ## 使い方
 
-1. `dist/Local-Photo-Sheet-0.3.0-macos.zip` を展開し、`Local Photo Sheet.app` をアプリケーションフォルダなどに置いて開きます。
+1. `dist/Local-Photo-Sheet-0.4.0-macos.zip` を展開し、`Local Photo Sheet.app` をアプリケーションフォルダなどに置いて開きます。
 2. 写真を追加します。左上から右へ、空き枠に順に入ります。
    - 見比べて選ぶ: 「写真を選ぶ…」（⌘O）でフォルダを指定し、サムネイルの一覧から選びます（次の節を参照）。
    - 直接追加する: 写真をFinderからドロップするか、「ファイルを追加…」（⇧⌘O）で選びます。ファイル名の自然順に並びます。
@@ -52,6 +55,16 @@
 
 選んだ写真は一覧の表示順に追加されます。チェックに付く番号は、その写真が入る枠の番号です。空き枠より多く選ぶと、解除が必要な枚数を表示し、空き枠に収まるまで追加できません。用紙にある写真は「配置済み」、読めない画像は「読み込めません」と表示され、どちらも選べません。「キャンセル」やウインドウを閉じる操作では、用紙は変わりません。
 
+## 表示言語を変える
+
+macOSの優先言語の順に従い、日本語も英語もなければ英語で表示します。このアプリだけ変えるには、アプリを終了し、「システム設定」>「一般」>「言語と地域」の「アプリケーション」で「＋」を押して、Local Photo Sheetと言語を選びます。
+
+設定を変えずに一度だけ英語で試すには、ターミナルで次を実行します（場所は置いた所に合わせます）。
+
+```sh
+open -n ~/Applications/"Local Photo Sheet.app" --args -AppleLanguages "(en)"
+```
+
 ## EW-M754Tでの試し刷り
 
 1. A4用紙をセットし、「プリント…」を開きます。
@@ -64,7 +77,7 @@
 
 ## 前の版へ戻す
 
-アプリを終了し、`dist/Local-Photo-Sheet-0.2.0-macos.zip` を展開した `Local Photo Sheet.app` で置き換えます。保存データや設定の移行はありません。
+アプリを終了し、`dist/Local-Photo-Sheet-0.3.0-macos.zip` を展開した `Local Photo Sheet.app` で置き換えます。保存データや設定の移行はありません。
 
 ## 再ビルド
 
@@ -90,6 +103,7 @@ swift run --scratch-path "$B" sheet-tool make-pdf fit:16 dist/試し刷り-16枚
 
 - `Sources/PhotoSheetCore`: 配置計算、読み込み、選択の判定、描画、PDF・印刷出力。プレビューと出力は同じ `SheetRenderer` を使います。`ThumbnailStore` の縮小画像は選択画面専用で、出力には使いません。
 - `Sources/LocalPhotoSheet`: 画面と操作。
+- `Resources/ja.lproj`・`Resources/en.lproj`: 画面の文言。日本語の原文がキーです。英語で単数・複数が変わる文は `Localizable.stringsdict` に置きます。過不足は `LocalizationTests` で確かめます。
 - `Sources/sheet-tool`: テスト画像とPDFを作る開発用コマンド。
 
 用紙寸法・行列数・余白・間隔は `SheetPreset` にまとめ、選べるレイアウトは `SheetPreset.all` に並べています。枠の位置と容量はそこから計算されます。

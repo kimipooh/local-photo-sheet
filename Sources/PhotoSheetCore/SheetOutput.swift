@@ -31,9 +31,9 @@ public enum SheetOutputError: LocalizedError {
     public var errorDescription: String? {
         switch self {
         case .undecodable(let names):
-            return "次の写真を元の解像度で読み込めませんでした。\n" + names.joined(separator: "\n")
+            return L10n.string("次の写真を元の解像度で読み込めませんでした。") + "\n" + names.joined(separator: "\n")
         case .pdfCreationFailed:
-            return "PDFを作成できませんでした。"
+            return L10n.string("PDFを作成できませんでした。")
         }
     }
 }

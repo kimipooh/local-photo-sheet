@@ -12,7 +12,7 @@ final class PickerWindow: NSWindow {
                    styleMask: [.titled, .closable, .resizable], backing: .buffered, defer: false)
         isReleasedWhenClosed = false
         isRestorable = false
-        title = "写真を選ぶ"
+        title = L10n.string("写真を選ぶ")
         let host = NSHostingView(rootView: PickerView(model: model))
         host.sizingOptions = [.minSize]
         contentView = host
@@ -79,11 +79,11 @@ struct PickerView: View {
             Divider()
             HStack(spacing: 10) {
                 VStack(alignment: .leading, spacing: 3) {
-                    HStack(spacing: 0) {
-                        Text(model.selection.summary)
-                        Text(model.selection.guidance)
-                            .fontWeight(model.selection.excess > 0 ? .bold : .regular)
-                            .foregroundStyle(model.selection.excess > 0 ? Color.red : Color.primary)
+                    // 幅が足りなければ文字を縮め、それでも足りなければ選択の案内だけを出す。
+                    ViewThatFits(in: .horizontal) {
+                        status
+                        status.font(.system(size: 10.5))
+                        guidance
                     }
                     .monospacedDigit()
                     .lineLimit(1)
@@ -95,7 +95,7 @@ struct PickerView: View {
                 if model.isAdding { ProgressView().controlSize(.small) }
                 Button("キャンセル") { model.cancel() }
                     .keyboardShortcut(.cancelAction)
-                Button("選択した\(model.selection.selected.count)枚を追加") { model.confirm() }
+                Button(L10n.string("選択した\(model.selection.selected.count)枚を追加")) { model.confirm() }
                     .keyboardShortcut(.defaultAction)
                     .disabled(!model.canAdd)
             }
@@ -104,11 +104,24 @@ struct PickerView: View {
         .frame(minWidth: 820, minHeight: 480)
     }
 
+    private var status: some View {
+        HStack(spacing: 0) {
+            Text(model.selection.summary)
+            guidance
+        }
+    }
+
+    private var guidance: some View {
+        Text(model.selection.guidance)
+            .fontWeight(model.selection.excess > 0 ? .bold : .regular)
+            .foregroundStyle(model.selection.excess > 0 ? Color.red : Color.primary)
+    }
+
     @ViewBuilder private var content: some View {
         switch model.phase {
         case .failed(let reason):
             ContentUnavailableView("フォルダを開けませんでした", systemImage: "exclamationmark.triangle",
-                                   description: Text(reason + "\n「フォルダを変更…」から選び直してください。"))
+                                   description: Text(reason + "\n" + L10n.string("「フォルダを変更…」から選び直してください。")))
         case .ready where model.selection.items.isEmpty:
             ContentUnavailableView("追加できる画像がありません", systemImage: "photo.on.rectangle",
                                    description: Text("このフォルダの直下にJPEG・HEIC・PNGの画像はありません。\n「フォルダを変更…」から選び直してください。"))

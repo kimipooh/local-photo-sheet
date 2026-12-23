@@ -96,13 +96,13 @@ public struct PhotoSelection: Sendable {
     }
 
     public var summary: String {
-        let failed = unreadable.isEmpty ? "" : "（読めない画像\(unreadable.count)枚）"
-        return "写真\(items.count)枚\(failed) ｜ 配置済み\(placedCount)/\(capacity)枚 ｜ "
+        let failed = unreadable.isEmpty ? "" : L10n.string("（読めない画像\(unreadable.count)枚）")
+        return L10n.string("写真\(items.count)枚\(failed) ｜ 配置済み\(placedCount)/\(capacity)枚 ｜ ")
     }
 
     public var guidance: String {
         excess > 0
-            ? "\(selected.count)枚選択中です。空きは\(free)枠です。あと\(excess)枚解除してください"
-            : "選択中\(selected.count)枚 ｜ あと\(free - selected.count)枚選べます"
+            ? L10n.string("\(selected.count)枚選択中です。空きは\(free)枠です。あと\(excess)枚解除してください")
+            : L10n.string("選択中\(selected.count)枚 ｜ あと\(free - selected.count)枚選べます")
     }
 }

@@ -28,7 +28,7 @@ struct ContentView: View {
                 .fixedSize()
                 .disabled(!model.canAdd)
                 .help("A4縦1ページに並べる枚数を選びます")
-                Text("写真1枠 \(model.preset.slotSizeLabel)")
+                Text(L10n.string("写真1枠 \(model.preset.slotSizeLabel)"))
                     .monospacedDigit()
                     .lineLimit(1)
                     .help("枠の幅 × 高さです。「写真全体を表示」では、縦横比を保って枠内に収めるため、写真は枠より小さくなることがあります")
@@ -37,13 +37,14 @@ struct ContentView: View {
                     ForEach(FitMode.allCases) { Text($0.label).tag($0) }
                 }
                 .fixedSize()
+                .help("「枠いっぱい」では、写真の中央を残して、はみ出す部分を切り抜きます")
             }
             .padding(10)
             Divider()
             SheetPreview(model: model)
             Divider()
             HStack(spacing: 10) {
-                Text("\(model.photos.count) / \(model.preset.capacity) 枚")
+                Text(L10n.string("\(model.photos.count) / \(model.preset.capacity) 枚"))
                     .monospacedDigit()
                 if model.isLoading {
                     ProgressView().controlSize(.small)
@@ -63,7 +64,7 @@ struct ContentView: View {
     }
 
     private var hint: String {
-        model.photos.isEmpty ? "写真をここへドロップできます" : "ドラッグで入れ替え"
+        model.photos.isEmpty ? L10n.string("写真をここへドロップできます") : L10n.string("ドラッグで入れ替え")
     }
 }
 

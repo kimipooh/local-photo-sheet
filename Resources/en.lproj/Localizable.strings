@@ -1,0 +1,87 @@
+/* 単数・複数で形が変わる文は Localizable.stringsdict に置く。 */
+
+/* メニューとツールバー */
+"写真を選ぶ…" = "Choose Photos…";
+"ファイルを追加…" = "Add Files…";
+"PDF保存…" = "Save as PDF…";
+"プリント…" = "Print…";
+"フォルダの写真をサムネイルで見比べて選びます" = "Browse a folder and choose photos from thumbnails";
+"画像ファイルを直接指定して追加します" = "Choose image files to add directly";
+"レイアウト" = "Layout";
+"A4縦1ページに並べる枚数を選びます" = "Choose how many photos fit on one A4 portrait page";
+"写真1枠 %@" = "Frame size %@";
+"枠の幅 × 高さです。「写真全体を表示」では、縦横比を保って枠内に収めるため、写真は枠より小さくなることがあります" = "Frame width × height. With Fit Entire Photo, photos keep their proportions and may be smaller than the frame.";
+"表示方法" = "Scaling";
+"「枠いっぱい」では、写真の中央を残して、はみ出す部分を切り抜きます" = "Fill Frame keeps the center of the photo and crops what extends past the frame.";
+"写真全体を表示" = "Fit Entire Photo";
+"枠いっぱい（中央で切り抜き）" = "Fill Frame";
+
+/* 用紙の画面 */
+"読み込み中…" = "Loading…";
+"写真をここへドロップできます" = "Drop photos here";
+"ドラッグで入れ替え" = "Drag to swap photos";
+"選択を削除" = "Remove Selected";
+"削除" = "Remove";
+"全消去" = "Clear Sheet";
+"キャンセル" = "Cancel";
+"用紙のプレビュー" = "Sheet preview";
+
+/* 用紙の案内 */
+"レイアウトを変更できません" = "Can’t Change Layout";
+"追加" = "Add";
+"読み込めない画像があります" = "Some Images Can’t Be Read";
+"JPEG・HEIC・PNGの画像か、ファイルが壊れていないかを確認してください。" = "Make sure the files are JPEG, HEIC, or PNG images and aren’t damaged.";
+"追加しない" = "Don’t Add";
+"これ以上追加できません" = "The Sheet Is Full";
+"すべての写真を消去しますか？" = "Clear all photos from the sheet?";
+"配置だけを消去します。元の画像ファイルは変更しません。" = "This only clears the sheet. Your original image files won’t be changed.";
+"・%@" = "• %@";
+"ほか%lld件" = "and %lld more";
+
+/* 写真の選択画面 */
+"写真を選ぶ" = "Choose Photos";
+"フォルダを変更…" = "Change Folder…";
+"フォルダを変えると、まだ追加していない選択は解除されます" = "Changing folders clears any selection you haven’t added";
+"表示サイズ" = "Thumbnail size";
+"サムネイルの大きさ" = "Thumbnail size";
+"すべて選択" = "Select All";
+"このフォルダの追加できる写真をすべて選びます（⌘A）" = "Select every photo in this folder that can be added (⌘A)";
+"選択解除" = "Deselect All";
+"（読めない画像%lld枚）" = " (%lld unreadable)";
+"選択中%lld枚 ｜ あと%lld枚選べます" = "%1$lld selected | %2$lld more available";
+"一覧の表示順に追加します。チェックの番号は、写真が入る枠の番号です。Shift＋クリックで範囲を選べます。" = "Added in the order shown. Numbers show the slot each photo will fill. Shift-click to select a range.";
+"写真の一覧" = "Photo list";
+"配置済み" = "Already on Sheet";
+"読み込めません" = "Can’t Be Read";
+"%@、%@" = "%1$@, %2$@";
+
+/* フォルダの読み込み */
+"このフォルダを開く" = "Open Folder";
+"写真の入ったフォルダを選んでください" = "Choose a folder of photos.";
+"フォルダを読み込み中…" = "Loading folder…";
+"フォルダを開けませんでした" = "Couldn’t Open the Folder";
+"「%@」を読み込めません。元のフォルダと選択はそのままです。" = "“%@” can’t be read. Your previous folder and selection are unchanged.";
+"「フォルダを変更…」から選び直してください。" = "Click Change Folder… to choose another.";
+"追加できる画像がありません" = "No Photos to Add";
+"このフォルダの直下にJPEG・HEIC・PNGの画像はありません。\n「フォルダを変更…」から選び直してください。" = "There are no JPEG, HEIC, or PNG images directly in this folder.\nClick Change Folder… to choose another.";
+"まだ1枚も追加していません。次の画像だけ選択を解除しました。残りの選択を確かめて、もう一度追加してください。" = "No photos have been added yet. Only the images below were deselected. Check the remaining selection, then add again.";
+
+/* PDF保存と印刷 */
+"写真シート.pdf" = "Photo Sheet.pdf";
+"PDFを保存できませんでした" = "Couldn’t Save the PDF";
+"PDFを作成できませんでした。" = "The PDF couldn’t be created.";
+"プリントできませんでした" = "Couldn’t Print";
+"次の写真を元の解像度で読み込めませんでした。" = "These photos couldn’t be read at full resolution.";
+"配置の確認" = "Layout Check";
+"写真の枠は印刷可能領域に収まっています（倍率100%）。" = "All photo frames are within the printable area (100% scale).";
+"選択中の用紙（%@ mm）は %@ mm の縦ではありません。用紙サイズと向きを変更してください。" = "The selected paper (%1$@ mm) isn’t %2$@ mm portrait. Change the paper size and orientation.";
+"倍率が100%ではありません。写真の大きさと位置が変わります。" = "The scale isn’t 100%. Photo sizes and positions will change.";
+"このプリンタの印刷可能領域から写真の枠がはみ出し、端が欠けることがあります（%@）。" = "Photo frames extend beyond this printer’s printable area, so edges may be cut off (%@).";
+"左" = "left";
+"右" = "right";
+"上" = "top";
+"下" = "bottom";
+"、" = ", ";
+"このままプリントしますか？" = "Print anyway?";
+"設定に戻る" = "Back to Settings";
+"このままプリント" = "Print Anyway";

@@ -22,7 +22,7 @@ struct PhotoGrid: NSViewRepresentable {
         collection.register(PhotoItem.self, forItemWithIdentifier: PhotoItem.identifier)
         collection.dataSource = context.coordinator
         collection.delegate = context.coordinator
-        collection.setAccessibilityLabel("写真の一覧")
+        collection.setAccessibilityLabel(L10n.string("写真の一覧"))
 
         let scroll = NSScrollView()
         scroll.documentView = collection
@@ -217,9 +217,9 @@ final class PhotoCell: NSView {
 
         let state: String
         if isPlaced {
-            state = "配置済み"
+            state = L10n.string("配置済み")
         } else if isUnreadable {
-            state = "読み込めません"
+            state = L10n.string("読み込めません")
         } else if isChosen {
             state = selection.slotNumber(for: newIndex).map { "✓ \($0)" } ?? "✓"
         } else {
@@ -230,7 +230,7 @@ final class PhotoCell: NSView {
         badge.textColor = .white
         badge.layer?.backgroundColor = (isChosen ? NSColor.controlAccentColor : .darkGray).cgColor
         setAccessibilityLabel(isPlaced || isUnreadable
-            ? "\(newURL.lastPathComponent)、\(state)" : newURL.lastPathComponent)
+            ? L10n.string("\(newURL.lastPathComponent)、\(state)") : newURL.lastPathComponent)
         setAccessibilityValue(NSNumber(value: isChosen))
         setAccessibilityEnabled(model.isInteractive && selection.canSelect(newIndex))
 

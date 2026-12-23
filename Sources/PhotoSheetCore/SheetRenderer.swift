@@ -6,8 +6,8 @@ public enum FitMode: String, CaseIterable, Identifiable, Sendable {
     public var id: String { rawValue }
     public var label: String {
         switch self {
-        case .fit: return "写真全体を表示"
-        case .fill: return "枠いっぱい（中央で切り抜き）"
+        case .fit: return L10n.string("写真全体を表示")
+        case .fill: return L10n.string("枠いっぱい（中央で切り抜き）")
         }
     }
 }

@@ -49,7 +49,7 @@ final class PickerModel: ObservableObject {
         panel.canChooseDirectories = true
         panel.directoryURL = folder
         panel.message = message
-        panel.prompt = "このフォルダを開く"
+        panel.prompt = L10n.string("このフォルダを開く")
         return panel.runModal() == .OK ? panel.url : nil
     }
 
@@ -57,8 +57,8 @@ final class PickerModel: ObservableObject {
         guard !isAdding else { return }
         let count = selection.selected.count
         let message = count > 0
-            ? "フォルダを開くと、まだ追加していない\(count)枚の選択は解除されます"
-            : "写真の入ったフォルダを選んでください"
+            ? L10n.string("フォルダを開くと、まだ追加していない\(count)枚の選択は解除されます")
+            : L10n.string("写真の入ったフォルダを選んでください")
         if let url = Self.askFolder(message: message, startingAt: folder) { load(url) }
     }
 
@@ -87,9 +87,9 @@ final class PickerModel: ObservableObject {
                 // 開けなかったときは、直前の一覧と選択をそのまま残す。
                 if listingID > 0 {
                     phase = previous == .loading ? .ready : previous
-                    alert("フォルダを開けませんでした",
-                          "「\(newFolder.lastPathComponent)」を読み込めません。元のフォルダと選択はそのままです。\n\n"
-                            + error.localizedDescription)
+                    alert(L10n.string("フォルダを開けませんでした"),
+                          L10n.string("「\(newFolder.lastPathComponent)」を読み込めません。元のフォルダと選択はそのままです。")
+                            + "\n\n" + error.localizedDescription)
                 } else {
                     folder = newFolder
                     phase = .failed(error.localizedDescription)
@@ -135,9 +135,9 @@ final class PickerModel: ObservableObject {
                 where result.failedNames.contains(selection.items[index].lastPathComponent) {
                     selection.markUnreadable(index)
                 }
-                alert("読み込めない画像があります",
-                      "まだ1枚も追加していません。次の画像だけ選択を解除しました。残りの選択を確かめて、もう一度追加してください。\n\n"
-                        + result.failedNames.map { "・" + $0 }.joined(separator: "\n"))
+                alert(L10n.string("読み込めない画像があります"),
+                      L10n.string("まだ1枚も追加していません。次の画像だけ選択を解除しました。残りの選択を確かめて、もう一度追加してください。")
+                        + "\n\n" + result.failedNames.map { L10n.string("・\($0)") }.joined(separator: "\n"))
                 return
             }
             finish(result.photos)

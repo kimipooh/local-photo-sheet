@@ -15,7 +15,7 @@ final class SheetPreviewView: NSView {
         registerForDraggedTypes([.fileURL])
         setAccessibilityElement(true)
         setAccessibilityRole(.group)
-        setAccessibilityLabel("用紙のプレビュー")
+        setAccessibilityLabel(L10n.string("用紙のプレビュー"))
     }
 
     @available(*, unavailable)
@@ -174,7 +174,7 @@ final class SheetPreviewView: NSView {
         let menu = NSMenu()
         let title = menu.addItem(withTitle: model.photos[index].name, action: nil, keyEquivalent: "")
         title.isEnabled = false
-        let item = menu.addItem(withTitle: "削除", action: #selector(removeFromMenu), keyEquivalent: "")
+        let item = menu.addItem(withTitle: L10n.string("削除"), action: #selector(removeFromMenu), keyEquivalent: "")
         item.target = self
         return menu
     }

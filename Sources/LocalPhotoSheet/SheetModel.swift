@@ -25,7 +25,7 @@ final class SheetModel: ObservableObject {
     func selectLayout(_ id: SheetPreset.ID) {
         guard canAdd, id != preset.id, let next = SheetPreset.all.first(where: { $0.id == id }) else { return }
         if let refusal = next.switchRefusal(photoCount: photos.count) {
-            alert("レイアウトを変更できません", refusal)
+            alert(L10n.string("レイアウトを変更できません"), refusal)
             // 選択欄の表示を、変更前のレイアウトへ戻す。
             objectWillChange.send()
             return
@@ -38,7 +38,8 @@ final class SheetModel: ObservableObject {
     func choosePhotos() {
         guard canAdd else { return }
         guard remaining > 0 else { return alertFull() }
-        guard let folder = PickerModel.askFolder(message: "写真の入ったフォルダを選んでください（あと\(remaining)枚追加できます）")
+        guard let folder = PickerModel.askFolder(
+            message: L10n.string("写真の入ったフォルダを選んでください（あと\(remaining)枚追加できます）"))
         else { return }
         openPicker(folder)
     }
@@ -66,8 +67,8 @@ final class SheetModel: ObservableObject {
         panel.allowsMultipleSelection = true
         panel.canChooseDirectories = false
         panel.allowedContentTypes = Photo.supportedTypes
-        panel.message = "写真を選んでください（あと\(remaining)枚追加できます）"
-        panel.prompt = "追加"
+        panel.message = L10n.string("写真を選んでください（あと\(remaining)枚追加できます）")
+        panel.prompt = L10n.string("追加")
         if panel.runModal() == .OK { add(panel.urls) }
     }
 
@@ -83,9 +84,9 @@ final class SheetModel: ObservableObject {
 
     private func accept(_ result: LoadResult) {
         if !result.failedNames.isEmpty {
-            alert("読み込めない画像があります",
-                  "JPEG・HEIC・PNGの画像か、ファイルが壊れていないかを確認してください。\n\n"
-                    + Self.list(result.failedNames))
+            alert(L10n.string("読み込めない画像があります"),
+                  L10n.string("JPEG・HEIC・PNGの画像か、ファイルが壊れていないかを確認してください。")
+                    + "\n\n" + Self.list(result.failedNames))
         }
         guard result.photos.count > remaining else {
             photos += result.photos
@@ -97,10 +98,10 @@ final class SheetModel: ObservableObject {
         }
         let head = Array(result.photos.prefix(remaining))
         let answer = alert(
-            "追加できるのはあと\(remaining)枚です",
-            "\(result.photos.count)枚が選ばれています。ファイル名順で先頭の\(remaining)枚だけを追加しますか？\n\n"
-                + Self.list(head.map(\.name)),
-            buttons: ["先頭の\(remaining)枚を追加", "追加しない"])
+            L10n.string("追加できるのはあと\(remaining)枚です"),
+            L10n.string("\(result.photos.count)枚が選ばれています。ファイル名順で先頭の\(remaining)枚だけを追加しますか？")
+                + "\n\n" + Self.list(head.map(\.name)),
+            buttons: [L10n.string("先頭の\(remaining)枚を追加"), L10n.string("追加しない")])
         if answer == .alertFirstButtonReturn { photos += head }
     }
 
@@ -127,9 +128,9 @@ final class SheetModel: ObservableObject {
     }
 
     func clear() {
-        let answer = alert("すべての写真を消去しますか？",
-                           "配置だけを消去します。元の画像ファイルは変更しません。",
-                           buttons: ["全消去", "キャンセル"])
+        let answer = alert(L10n.string("すべての写真を消去しますか？"),
+                           L10n.string("配置だけを消去します。元の画像ファイルは変更しません。"),
+                           buttons: [L10n.string("全消去"), L10n.string("キャンセル")])
         guard answer == .alertFirstButtonReturn else { return }
         photos = []
         selection = nil
@@ -143,12 +144,12 @@ final class SheetModel: ObservableObject {
         guard canOutput else { return }
         let panel = NSSavePanel()
         panel.allowedContentTypes = [.pdf]
-        panel.nameFieldStringValue = "写真シート.pdf"
+        panel.nameFieldStringValue = L10n.string("写真シート.pdf")
         guard panel.runModal() == .OK, let url = panel.url else { return }
         do {
             try PDFExporter.write(document, to: url)
         } catch {
-            alert("PDFを保存できませんでした", error.localizedDescription)
+            alert(L10n.string("PDFを保存できませんでした"), error.localizedDescription)
         }
     }
 
@@ -156,7 +157,7 @@ final class SheetModel: ObservableObject {
         guard canOutput else { return }
         let failed = document.undecodableNames()
         guard failed.isEmpty else {
-            alert("プリントできませんでした", SheetOutputError.undecodable(failed).localizedDescription)
+            alert(L10n.string("プリントできませんでした"), SheetOutputError.undecodable(failed).localizedDescription)
             return
         }
         let operation = SheetPrinting.makeOperation(
@@ -169,8 +170,8 @@ final class SheetModel: ObservableObject {
     // MARK: 通知
 
     private func alertFull() {
-        alert("これ以上追加できません",
-              "1ページに入るのは\(preset.capacity)枚までです。追加できるのはあと0枚です。写真を削除してから追加してください。")
+        alert(L10n.string("これ以上追加できません"),
+              L10n.string("1ページに入るのは\(preset.capacity)枚までです。追加できるのはあと0枚です。写真を削除してから追加してください。"))
     }
 
     @discardableResult
@@ -185,7 +186,7 @@ final class SheetModel: ObservableObject {
     /// 長い一覧は画面に収まるよう件数で補う。
     private static func list(_ names: [String]) -> String {
         let limit = 15
-        let head = names.prefix(limit).map { "・" + $0 }.joined(separator: "\n")
-        return names.count > limit ? head + "\nほか\(names.count - limit)件" : head
+        let head = names.prefix(limit).map { L10n.string("・\($0)") }.joined(separator: "\n")
+        return names.count > limit ? head + "\n" + L10n.string("ほか\(names.count - limit)件") : head
     }
 }

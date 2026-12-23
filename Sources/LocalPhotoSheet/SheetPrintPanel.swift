@@ -23,11 +23,11 @@ final class SheetPrintPanel: NSPrintPanel {
 
             let alert = NSAlert()
             alert.alertStyle = .warning
-            alert.messageText = "このままプリントしますか？"
+            alert.messageText = L10n.string("このままプリントしますか？")
             alert.informativeText = warning
-            alert.addButton(withTitle: "設定に戻る")
-            alert.addButton(withTitle: "このままプリント")
-            alert.addButton(withTitle: "キャンセル")
+            alert.addButton(withTitle: L10n.string("設定に戻る"))
+            alert.addButton(withTitle: L10n.string("このままプリント"))
+            alert.addButton(withTitle: L10n.string("キャンセル"))
             switch alert.runModal() {
             case .alertFirstButtonReturn: continue
             case .alertSecondButtonReturn: return result
@@ -45,7 +45,7 @@ private final class PrintCheckController: NSViewController, NSPrintPanelAccessor
     init(preset: SheetPreset) {
         self.preset = preset
         super.init(nibName: nil, bundle: nil)
-        title = "配置の確認"
+        title = L10n.string("配置の確認")
     }
 
     @available(*, unavailable)
@@ -83,7 +83,7 @@ private final class PrintCheckController: NSViewController, NSPrintPanelAccessor
     private var message: (text: String, isWarning: Bool) {
         guard let info = representedObject as? NSPrintInfo else { return ("", false) }
         if let warning = SheetPrinting.warning(preset: preset, info: info) { return ("⚠️ " + warning, true) }
-        return ("写真の枠は印刷可能領域に収まっています（倍率100%）。", false)
+        return (L10n.string("写真の枠は印刷可能領域に収まっています（倍率100%）。"), false)
     }
 
     private func refresh() {
@@ -94,6 +94,6 @@ private final class PrintCheckController: NSViewController, NSPrintPanelAccessor
     }
 
     func localizedSummaryItems() -> [[NSPrintPanel.AccessorySummaryKey: String]] {
-        [[.itemName: "配置の確認", .itemDescription: message.text]]
+        [[.itemName: L10n.string("配置の確認"), .itemDescription: message.text]]
     }
 }

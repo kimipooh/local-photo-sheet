@@ -191,7 +191,7 @@ final class SheetTests: XCTestCase {
     }
 
     func testOtherPresetNeedsNoCodeChange() throws {
-        let other = SheetPreset(id: "t", name: "t", paperMM: CGSize(width: 100, height: 150),
+        let other = SheetPreset(id: "t", paperMM: CGSize(width: 100, height: 150),
                                 columns: 3, rows: 1, marginMM: 4, gapMM: 1)
         XCTAssertEqual(other.capacity, 3)
         XCTAssertEqual(other.slotRectMM(2).maxX, 96, accuracy: 1e-9)
