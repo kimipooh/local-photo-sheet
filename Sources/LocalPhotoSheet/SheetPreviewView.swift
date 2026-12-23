@@ -42,7 +42,7 @@ final class SheetPreviewView: NSView {
                       width: size.width, height: size.height)
     }
 
-    private func viewRect(ofSlot index: Int) -> CGRect {
+    func viewRect(ofSlot index: Int) -> CGRect {
         let r = model.preset.slotRect(index)
         return CGRect(x: pageRect.minX + r.minX * scale, y: pageRect.minY + r.minY * scale,
                       width: r.width * scale, height: r.height * scale)

@@ -5,7 +5,7 @@ import UniformTypeIdentifiers
 
 // 開発用コマンド:
 //   sheet-tool make-images <出力フォルダ> [枚数（既定8）]
-//   sheet-tool make-pdf <fit|fill> <出力PDF> <画像>...
+//   sheet-tool make-pdf <fit|fill>[:枚数（既定8）] <出力PDF> <画像>...
 
 func fail(_ message: String) -> Never {
     FileHandle.standardError.write(Data((message + "\n").utf8))
@@ -110,13 +110,16 @@ case "make-images" where args.count == 2 || args.count == 3:
               to: folder.appendingPathComponent("test-\(number).\(s.ext)"))
     }
 case "make-pdf" where args.count >= 4:
-    guard let mode = FitMode(rawValue: args[1]) else { fail("表示方法は fit か fill です") }
-    let preset = SheetPreset.a4Portrait2x4
+    let option = args[1].split(separator: ":", omittingEmptySubsequences: false)
+    guard let mode = FitMode(rawValue: String(option[0])) else { fail("表示方法は fit か fill です") }
+    let slots = option.count == 1 ? "8" : String(option[1])
+    guard option.count <= 2, let preset = SheetPreset.all.first(where: { String($0.capacity) == slots })
+    else { fail("枚数は " + SheetPreset.all.map { String($0.capacity) }.joined(separator: "・") + " のいずれかです") }
     let result = PhotoLoader.load(args.dropFirst(3).map { URL(fileURLWithPath: $0) })
     guard result.failedNames.isEmpty else { fail("読み込めません: " + result.failedNames.joined(separator: ", ")) }
     guard result.photos.count <= preset.capacity else { fail("画像は\(preset.capacity)枚までです") }
     try PDFExporter.write(SheetDocument(preset: preset, mode: mode, photos: result.photos),
                           to: URL(fileURLWithPath: args[2]))
 default:
-    fail("使い方: sheet-tool make-images <フォルダ> [枚数] | make-pdf <fit|fill> <出力PDF> <画像>...")
+    fail("使い方: sheet-tool make-images <フォルダ> [枚数] | make-pdf <fit|fill>[:枚数] <出力PDF> <画像>...")
 }

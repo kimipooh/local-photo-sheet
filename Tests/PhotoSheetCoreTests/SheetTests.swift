@@ -109,17 +109,21 @@ final class SheetTests: XCTestCase {
         XCTAssertEqual(a.maxY, b.maxY, accuracy: accuracy, message, line: line)
     }
 
-    private func document(_ mode: FitMode) -> SheetDocument {
+    private func document(_ mode: FitMode, preset: SheetPreset = .a4Portrait2x4) -> SheetDocument {
         let sizes = [(600, 400), (400, 600), (500, 500), (800, 450), (450, 800), (600, 450), (450, 600), (1000, 400)]
-        let urls = sizes.enumerated().map { save(quadrants($1.0, $1.1), "p\($0 + 1).png", .png) }
+        let urls = (0..<preset.capacity).map { index in
+            let size = sizes[index % sizes.count]
+            return save(quadrants(size.0, size.1), "p\(index + 1).png", .png)
+        }
         return SheetDocument(preset: preset, mode: mode, photos: PhotoLoader.load(urls).photos)
     }
 
     /// 出力PDFの各枠について、寸法・位置・上下左右を確かめる。
     private func check(_ data: Data, _ doc: SheetDocument, accuracy: CGFloat) throws {
         let c = try rasterize(data)
-        for i in 0..<8 {
-            let slot = preset.slotRectMM(i)
+        XCTAssertEqual(doc.photos.count, doc.preset.capacity)
+        for i in 0..<doc.preset.capacity {
+            let slot = doc.preset.slotRectMM(i)
             var expected = SheetRenderer.placement(of: doc.photos[i].pixelSize, in: slot, mode: doc.mode)
                 .intersection(slot)
             let mid = CGPoint(x: expected.midX * 10, y: expected.midY * 10)
@@ -143,6 +147,47 @@ final class SheetTests: XCTestCase {
         XCTAssertEqual(origins.map(\.y), [5, 5, 77.5, 77.5, 150, 150, 222.5, 222.5])
         XCTAssertEqual(preset.slotRectMM(7).maxX, 205, accuracy: 1e-9)
         XCTAssertEqual(preset.slotRectMM(7).maxY, 292, accuracy: 1e-9)
+    }
+
+    /// 選べる8種類すべてで、寸法・余白・間隔が定義どおりで、用紙内に収まること。
+    func testAllLayoutsGeometry() {
+        let expected = [(1, 1, 1), (2, 1, 2), (4, 2, 2), (6, 2, 3), (8, 2, 4), (9, 3, 3), (12, 3, 4), (16, 4, 4)]
+        XCTAssertEqual(SheetPreset.all.map(\.capacity), expected.map(\.0))
+        XCTAssertEqual(Set(SheetPreset.all.map(\.id)).count, 8)
+        for (layout, (count, columns, rows)) in zip(SheetPreset.all, expected) {
+            XCTAssertEqual(layout.name, "\(count)枚（\(columns)列 × \(rows)行）")
+            XCTAssertEqual([layout.columns, layout.rows], [columns, rows])
+            XCTAssertEqual(layout.paperMM, CGSize(width: 210, height: 297))
+            let width = (200 - 3 * CGFloat(columns - 1)) / CGFloat(columns)
+            let height = (287 - 3 * CGFloat(rows - 1)) / CGFloat(rows)
+            for index in 0..<count {
+                let slot = layout.slotRectMM(index)
+                let (column, row) = (index % columns, index / columns)
+                assertRect(slot, CGRect(x: 5 + CGFloat(column) * (width + 3), y: 5 + CGFloat(row) * (height + 3),
+                                        width: width, height: height), accuracy: 1e-9, layout.name)
+                if column > 0 { XCTAssertEqual(slot.minX - layout.slotRectMM(index - 1).maxX, 3, accuracy: 1e-9) }
+                if row > 0 { XCTAssertEqual(slot.minY - layout.slotRectMM(index - columns).maxY, 3, accuracy: 1e-9) }
+            }
+            let content = layout.contentRect
+            assertRect(CGRect(x: Units.mm(points: content.minX), y: Units.mm(points: content.minY),
+                              width: Units.mm(points: content.width), height: Units.mm(points: content.height)),
+                       CGRect(x: 5, y: 5, width: 200, height: 287), accuracy: 1e-9, layout.name)
+        }
+    }
+
+    func testSlotSizeLabel() {
+        XCTAssertEqual(SheetPreset.all.map(\.slotSizeLabel), [
+            "200 × 287 mm", "200 × 142 mm", "98.5 × 142 mm", "98.5 × 93.7 mm",
+            "98.5 × 69.5 mm", "64.7 × 93.7 mm", "64.7 × 69.5 mm", "47.8 × 69.5 mm",
+        ])
+    }
+
+    func testSwitchRefusalOnlyWhenPhotosDoNotFit() {
+        let four = SheetPreset.all[2]
+        XCTAssertNil(four.switchRefusal(photoCount: 0))
+        XCTAssertNil(four.switchRefusal(photoCount: 4))
+        XCTAssertEqual(four.switchRefusal(photoCount: 8),
+                       "写真が8枚あります。4枚レイアウトにするには、先に4枚取り除いてください。")
     }
 
     func testOtherPresetNeedsNoCodeChange() throws {
@@ -214,11 +259,21 @@ final class SheetTests: XCTestCase {
         try check(try PDFExporter.data(for: doc), doc, accuracy: 1.5)
     }
 
+    /// 既定以外の代表例。割り切れない寸法になる9枚と、最小の枠になる16枚を含む。
+    func testPDFOtherLayouts() throws {
+        for (count, mode) in [(4, FitMode.fit), (9, .fill), (16, .fit)] {
+            let layout = try XCTUnwrap(SheetPreset.all.first { $0.capacity == count })
+            let doc = document(mode, preset: layout)
+            try check(try PDFExporter.data(for: doc), doc, accuracy: 1.5)
+        }
+    }
+
     /// 印刷処理の出力をファイルへ保存し、1ページ・等倍・同じ位置であること。
     func testPrintOperationMatchesPDF() throws {
-        for mode in FitMode.allCases {
-            let doc = document(mode)
-            let url = folder.appendingPathComponent("print-\(mode.rawValue).pdf")
+        let sixteen = try XCTUnwrap(SheetPreset.all.last)
+        for (mode, preset) in [(FitMode.fit, preset), (.fill, preset), (.fit, sixteen)] {
+            let doc = document(mode, preset: preset)
+            let url = folder.appendingPathComponent("print-\(mode.rawValue)-\(preset.id).pdf")
             let info = SheetPrinting.makePrintInfo(for: preset)
             info.jobDisposition = .save
             info.dictionary()[NSPrintInfo.AttributeKey.jobSavingURL] = url

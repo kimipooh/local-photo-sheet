@@ -12,11 +12,26 @@ final class SheetModel: ObservableObject {
     /// 用紙のウインドウと、その上に開いている選択画面。
     weak var window: NSWindow?
     private(set) weak var pickerWindow: PickerWindow?
-    let preset = SheetPreset.a4Portrait2x4
+    @Published private(set) var preset = SheetPreset.a4Portrait2x4
 
     var remaining: Int { preset.capacity - photos.count }
     var canAdd: Bool { !isLoading && !isPicking }
     var canOutput: Bool { !photos.isEmpty && canAdd }
+
+    // MARK: レイアウト
+
+    /// 写真は並び順の配列で持つため、枠数を変えるだけで左上から順に詰まる。
+    /// 入りきらないときは何も変えずに案内する。
+    func selectLayout(_ id: SheetPreset.ID) {
+        guard canAdd, id != preset.id, let next = SheetPreset.all.first(where: { $0.id == id }) else { return }
+        if let refusal = next.switchRefusal(photoCount: photos.count) {
+            alert("レイアウトを変更できません", refusal)
+            // 選択欄の表示を、変更前のレイアウトへ戻す。
+            objectWillChange.send()
+            return
+        }
+        preset = next
+    }
 
     // MARK: 追加・並べ替え・削除
 

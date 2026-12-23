@@ -1,4 +1,5 @@
 import CoreGraphics
+import Foundation
 
 public enum Units {
     public static func points(mm: CGFloat) -> CGFloat { mm * 72 / 25.4 }
@@ -28,12 +29,23 @@ public struct SheetPreset: Identifiable, Equatable, Sendable {
         self.gapMM = gapMM
     }
 
-    public static let a4Portrait2x4 = SheetPreset(
-        id: "a4-portrait-2x4", name: "A4縦 2列×4行",
-        paperMM: CGSize(width: 210, height: 297),
-        columns: 2, rows: 4, marginMM: 5, gapMM: 3)
+    private static func a4Portrait(columns: Int, rows: Int) -> SheetPreset {
+        SheetPreset(
+            id: "a4-portrait-\(columns)x\(rows)", name: "\(columns * rows)枚（\(columns)列 × \(rows)行）",
+            paperMM: CGSize(width: 210, height: 297),
+            columns: columns, rows: rows, marginMM: 5, gapMM: 3)
+    }
 
-    public static let all: [SheetPreset] = [.a4Portrait2x4]
+    /// 既定のレイアウト（8枚）。
+    public static let a4Portrait2x4 = a4Portrait(columns: 2, rows: 4)
+
+    /// 画面で選べるレイアウト（枚数の少ない順）。
+    public static let all: [SheetPreset] = [
+        a4Portrait(columns: 1, rows: 1), a4Portrait(columns: 1, rows: 2),
+        a4Portrait(columns: 2, rows: 2), a4Portrait(columns: 2, rows: 3),
+        a4Portrait2x4, a4Portrait(columns: 3, rows: 3),
+        a4Portrait(columns: 3, rows: 4), a4Portrait(columns: 4, rows: 4),
+    ]
 
     public var capacity: Int { columns * rows }
 
@@ -41,6 +53,22 @@ public struct SheetPreset: Identifiable, Equatable, Sendable {
         CGSize(
             width: (paperMM.width - marginMM * 2 - gapMM * CGFloat(columns - 1)) / CGFloat(columns),
             height: (paperMM.height - marginMM * 2 - gapMM * CGFloat(rows - 1)) / CGFloat(rows))
+    }
+
+    /// 画面に出す枠の寸法。小数第1位に丸めるため、配置計算には使わない。
+    public var slotSizeLabel: String {
+        func text(_ mm: CGFloat) -> String {
+            let rounded = String(format: "%.1f", mm)
+            return rounded.hasSuffix(".0") ? String(rounded.dropLast(2)) : rounded
+        }
+        return "\(text(slotSizeMM.width)) × \(text(slotSizeMM.height)) mm"
+    }
+
+    /// 配置済みの写真が入りきらず、このレイアウトへ切り替えられないときの案内。入るならnil。
+    public func switchRefusal(photoCount: Int) -> String? {
+        guard photoCount > capacity else { return nil }
+        return "写真が\(photoCount)枚あります。\(capacity)枚レイアウトにするには、"
+            + "先に\(photoCount - capacity)枚取り除いてください。"
     }
 
     /// 左上原点・mm単位の枠。左上から右へ、次の段へ進む。

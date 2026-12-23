@@ -13,16 +13,30 @@ struct ContentView: View {
                 Button("ファイルを追加…") { model.chooseFiles() }
                     .disabled(!model.canAdd)
                     .help("画像ファイルを直接指定して追加します")
-                Picker("表示方法", selection: $model.mode) {
-                    ForEach(FitMode.allCases) { Text($0.label).tag($0) }
-                }
-                .fixedSize()
                 Spacer()
                 Button("PDF保存…") { model.savePDF() }
                     .disabled(!model.canOutput)
                 Button("プリント…") { model.printSheet() }
                     .buttonStyle(.borderedProminent)
                     .disabled(!model.canOutput)
+            }
+            .padding([.horizontal, .top], 10)
+            HStack(spacing: 10) {
+                Picker("レイアウト", selection: Binding(get: { model.preset.id }, set: { model.selectLayout($0) })) {
+                    ForEach(SheetPreset.all) { Text($0.name).tag($0.id) }
+                }
+                .fixedSize()
+                .disabled(!model.canAdd)
+                .help("A4縦1ページに並べる枚数を選びます")
+                Text("写真1枠 \(model.preset.slotSizeLabel)")
+                    .monospacedDigit()
+                    .lineLimit(1)
+                    .help("枠の幅 × 高さです。「写真全体を表示」では、縦横比を保って枠内に収めるため、写真は枠より小さくなることがあります")
+                Spacer()
+                Picker("表示方法", selection: $model.mode) {
+                    ForEach(FitMode.allCases) { Text($0.label).tag($0) }
+                }
+                .fixedSize()
             }
             .padding(10)
             Divider()
