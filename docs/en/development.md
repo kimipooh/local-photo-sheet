@@ -15,7 +15,7 @@ There are no third-party dependencies.
 scripts/build-app.sh
 ```
 
-The app is built in `~/Library/Caches/local-photo-sheet-build/`, and a checked ZIP is written to `dist/`. Build files are kept outside the repository so that cloud storage doesn't sync them. Set `BUILD_ROOT` to use another location. The script ad hoc signs the app and stops if the result isn't arm64.
+The app is built in `~/Library/Caches/local-photo-sheet-build/`, and a checked ZIP is written to `dist/`. Build files are kept outside the repository so that cloud storage doesn't sync them. Set `BUILD_ROOT` to use another location. The script removes debug information, which contains paths from the build machine, from the packaged app. It then ad hoc signs the app, and stops if the result isn't arm64.
 
 To open your build in a specific language without changing any settings:
 

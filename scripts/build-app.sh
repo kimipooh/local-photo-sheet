@@ -19,10 +19,15 @@ ARCHS="$(lipo -archs "$BIN/LocalPhotoSheet")"
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BIN/LocalPhotoSheet" "$APP/Contents/MacOS/"
+# デバッグ情報にはビルドした場所のパスが入るため、配布用のコピーからだけ取り除く。
+strip -S "$APP/Contents/MacOS/LocalPhotoSheet"
 cp Resources/Info.plist "$APP/Contents/"
 plutil -lint -s Resources/*.lproj/*
 cp -R Resources/ja.lproj Resources/en.lproj Resources/AppIcon.icns LICENSE "$APP/Contents/Resources/"
 printf 'APPL????' > "$APP/Contents/PkgInfo"
+if LC_ALL=C grep -rqaF -e "$HOME/" -e "$BUILD_ROOT/" "$APP"; then
+  echo "エラー: アプリにビルド環境のパスが残っています" >&2; exit 1
+fi
 codesign --force --sign - "$APP"
 
 # ZIPを展開して署名を確かめてから、既存のZIPと置き換える。
